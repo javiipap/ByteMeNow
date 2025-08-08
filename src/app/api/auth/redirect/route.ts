@@ -1,18 +1,43 @@
 import type { NextRequest } from 'next/server';
-import { callback } from '@/lib/auth';
-import { getSessionValue, updateSessionValue } from '@/lib/session';
+import { callback } from '@/lib/auth/oauth';
+import { createSession } from '@/lib/auth/sessions';
+import { getCookie, setCookie } from '@/lib/cookies';
+import { env } from '@/env';
 
 export async function GET(req: NextRequest) {
   const searchParams = req.nextUrl.searchParams;
-  const state = await getSessionValue('state');
+  const state = await getCookie('state');
+
+  if (!state) {
+    return Response.json({
+      status: 400,
+      reason: 'Conflict with server internal state',
+    });
+  }
+
+  let user;
 
   try {
-    await callback(Object.fromEntries(searchParams), state);
+    user = await callback(Object.fromEntries(searchParams), state);
   } catch (error) {
+    console.error(error);
     return Response.json({ status: 500, reason: (error as Error).message });
   }
 
-  // TODO: Hacer un jwt con el email del usuario??
+  // create session
+  const { token, refreshToken } = await createSession(user);
+
+  await setCookie('session_token', token, {
+    // httpOnly: true,
+    secure: env.NODE_ENV === 'production',
+    sameSite: 'lax',
+  });
+
+  await setCookie('refresh_token', refreshToken, {
+    // httpOnly: true,
+    secure: env.NODE_ENV === 'production',
+    sameSite: 'lax',
+  });
 
   return Response.json({ status: 200 });
 }

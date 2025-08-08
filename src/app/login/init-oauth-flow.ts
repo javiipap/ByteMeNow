@@ -1,12 +1,12 @@
 'use server';
 
-import { generateAuthUrl } from '@/lib/auth';
-import { updateSessionValue } from '@/lib/session';
+import { generateAuthUrl } from '@/lib/auth/oauth';
+import { setCookie } from '@/lib/cookies';
 
 export async function initiOAuthFlow() {
   const [redirectURI, state] = generateAuthUrl();
 
-  await updateSessionValue('state', state);
+  await setCookie('state', state);
 
   return redirectURI;
 }

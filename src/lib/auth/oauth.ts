@@ -1,4 +1,9 @@
-import { createUser, getTokens, updateTokens } from '@/data-access/user';
+import {
+  createUser,
+  getTokens,
+  getUser,
+  updateTokens,
+} from '@/data-access/user';
 import { env } from '@/env';
 import { GoogleTokenResponse, IdToken } from '@/types';
 import crypto from 'crypto';
@@ -35,6 +40,7 @@ export const generateAuthUrl = () => {
     response_type: 'code',
     scope: SCOPES.join(' '),
     access_type: 'offline',
+    prompt: 'consent',
     state,
   });
 
@@ -77,18 +83,28 @@ export const callback = async (
 
   const response: GoogleTokenResponse = await res.json();
 
-  const decodedToken = await validateToken(response.id_token);
-
-  await createUser(
-    decodedToken.email,
-    decodedToken.sub,
-    `${decodedToken.given_name} ${decodedToken.family_name}`,
-    response.access_token,
-    response.expires_in,
-    response.refresh_token
+  const { email, sub, ...decodedToken } = await validateToken(
+    response.id_token
   );
 
-  return { email: decodedToken.email };
+  try {
+    const { name, id } = await getUser(email);
+
+    return { sub: id.toString(), email, name };
+  } catch {} // User doesen't exist
+
+  const fullName = `${decodedToken.given_name} ${decodedToken.family_name}`;
+
+  const userId = await createUser({
+    email,
+    googleId: sub,
+    name: fullName,
+    accessToken: response.access_token,
+    expiresIn: response.expires_in,
+    refreshToken: response.refresh_token,
+  });
+
+  return { sub: userId.toString(), email, name: fullName };
 };
 
 export const getAccessToken = async (userId: number) => {
@@ -135,7 +151,7 @@ async function validateToken(token: string) {
       algorithms: ['RS256'],
     });
 
-    return payload as any as IdToken;
+    return payload.payload as any as IdToken;
   } catch (error) {
     throw new Error('Invalid token signature');
   }

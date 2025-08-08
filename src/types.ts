@@ -3,41 +3,41 @@ export interface ContributorInfo {
   displayName: string;
 }
 
-export interface MediaMetadataBase {
+export type MediaMetadataBase<T> = {
   creationTime: string;
   width: string;
   height: string;
-}
+} & T;
 
-interface PhotoMetadata {
+type PhotoMetadata = {
   cameraMake: string;
   cameraModel: string;
   focalLength: number;
   apertureFNumber: number;
   isoEquivalent: number;
   exposureTime: string;
-}
+};
 
 type VideoProcessingStatus = 'UNSPECIFIED' | 'PROCESSING' | 'READY' | 'FAILED';
 
-interface VideoMetadata {
+type VideoMetadata = {
   cameraMake: string;
   cameraModel: string;
   fps: number;
   status: VideoProcessingStatus;
-}
+};
 
-interface PhotoMedia extends MediaMetadataBase {
+type PhotoMedia = MediaMetadataBase<{
   photo: PhotoMetadata;
   video?: never;
-}
+}>;
 
-interface VideoMedia extends MediaMetadataBase {
+type VideoMedia = MediaMetadataBase<{
   video: VideoMetadata;
   photo?: never;
-}
+}>;
 
-export interface MediaItem {
+export type MediaItem = {
   id: string;
   description: string;
   productUrl: string;
@@ -46,9 +46,9 @@ export interface MediaItem {
   mediaMetadata: PhotoMedia | VideoMedia;
   contributorInfo: ContributorInfo;
   filename: string;
-}
+};
 
-interface ShareInfo {
+type ShareInfo = {
   sharedAlbumOptions: {
     isCollaborative: boolean;
     isCommentable: boolean;
@@ -58,9 +58,9 @@ interface ShareInfo {
   isJoined: boolean;
   isOwned: boolean;
   isJoinable: boolean;
-}
+};
 
-export interface Album {
+export type Album = {
   id: string;
   title: string;
   productUrl: string;
@@ -69,14 +69,14 @@ export interface Album {
   mediaItemsCount: string;
   coverPhotoBaseUrl: string;
   coverPhotoMediaItemId: string;
-}
+};
 
 export type ListResponse<T> = {
   albums: T[];
   nextPageToken: string;
 };
 
-export interface GoogleTokenResponse {
+export type GoogleTokenResponse = {
   access_token: string;
   id_token: string;
   expires_in: number;
@@ -84,9 +84,9 @@ export interface GoogleTokenResponse {
   refresh_token_expires_in: number;
   scope: string;
   token_type: string;
-}
+};
 
-export interface IdToken {
+export type IdToken = {
   iss: string;
   azp: string;
   aud: string;
@@ -100,16 +100,30 @@ export interface IdToken {
   family_name: string;
   iat: number;
   exp: number;
-}
+};
 
-export interface Session {
-  state?: string;
-  accessToken?: string;
-  refreshToken?: string;
-}
-
-export interface Tokens {
+export type Tokens = {
   accessToken: string;
   refreshToken: string;
   expiresIn: number;
-}
+};
+
+type JWTBaseClaims<T> = {
+  exp: number;
+  iat: number;
+  aud: string;
+} & T;
+
+export type SessionPayload = {
+  sub: string;
+  email: string;
+  name: string;
+};
+
+export type RefreshPayload = {
+  jti: string;
+  version: number;
+};
+
+export type SessionJWT = JWTBaseClaims<SessionPayload>;
+export type RefreshJWT = JWTBaseClaims<RefreshPayload>;
