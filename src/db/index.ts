@@ -1,14 +1,14 @@
 import { PostgresJsDatabase, drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from '@/db/schema';
+import { env } from '@/env';
 
 export const getConnection = () => {
   const client = postgres({
-    host: process.env.DB_HOST,
-    port: parseInt(process.env.DB_PORT ?? ''),
-    db: process.env.DB_NAME,
-    username: process.env.DB_USER,
-    password: process.env.DB_PWD,
+    host: env.DB_HOST,
+    db: env.DB_NAME,
+    username: env.DB_USER,
+    password: env.DB_PASS,
   });
 
   const db = drizzle(client, { schema });
@@ -19,11 +19,17 @@ export const getConnection = () => {
 export const execQuery = async <T>(
   fn: (_db: PostgresJsDatabase<typeof schema>) => Promise<T>
 ) => {
-  const { client, db } = getConnection();
+  try {
+    const { client, db } = getConnection();
 
-  const result = await fn(db);
+    const result = await fn(db);
 
-  await client.end();
+    await client.end();
 
-  return result;
+    return result;
+  } catch (error) {
+    console.log(error);
+
+    throw new Error('Unexpected error trying to access the database');
+  }
 };
