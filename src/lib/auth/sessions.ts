@@ -5,7 +5,7 @@ import {
   removeSession,
   updateSession,
 } from '@/data-access/session';
-import { Session, User } from '@/db/schema';
+import { Session } from '@/db/schema';
 import {
   createEncryptedToken,
   createToken,
@@ -22,11 +22,11 @@ import { randomUUID } from 'crypto';
 
 const TOKEN_EXP = 15 * 60 * 1000;
 const REFRESH_TOKEN_EXP = 5 * 24 * 60 * 60 * 1000;
-const RENEWAL_THRESHOLD = 12 * 60 * 60 * 1000;
+// const RENEWAL_THRESHOLD = 12 * 60 * 60 * 1000;
 
 async function generateAccessToken(payload: SessionPayload) {
   const content = {
-    exp: new Date(Date.now() + TOKEN_EXP).getTime(),
+    exp: new Date(Date.now() + TOKEN_EXP),
     ...payload,
   };
 
@@ -37,7 +37,7 @@ async function generateAccessToken(payload: SessionPayload) {
 
 async function generateRefreshToken(payload: RefreshPayload) {
   const content = {
-    exp: new Date(Date.now() + REFRESH_TOKEN_EXP).getTime(),
+    exp: new Date(Date.now() + REFRESH_TOKEN_EXP),
     ...payload,
   };
 
@@ -57,7 +57,7 @@ export const createSession = async (user: SessionPayload) => {
     id: refreshToken.content.jti,
     userId: parseInt(user.sub),
     refreshToken: refreshToken.jwt,
-    refreshTokenExpiresAt: new Date(refreshToken.content.exp),
+    refreshTokenExpiresAt: refreshToken.content.exp,
     version: 1,
   };
 
@@ -102,7 +102,7 @@ export const refreshAccessToken = async (refreshToken: string) => {
     id: nextRefreshToken.content.jti,
     userId: user.id,
     refreshToken: nextRefreshToken.jwt,
-    refreshTokenExpiresAt: new Date(nextRefreshToken.content.exp),
+    refreshTokenExpiresAt: nextRefreshToken.content.exp,
     version: session.version,
   });
 
@@ -116,7 +116,3 @@ export const invalidateSession = async (sessionId: string) => {
 export const invalidateRefreshToken = async (sessionId: string) => {
   await incrementSessionVersion(sessionId);
 };
-
-export type SessionValidationResult =
-  | { session: Session; user: User }
-  | { session: null; user: null };

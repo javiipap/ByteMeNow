@@ -108,8 +108,8 @@ export type Tokens = {
   expiresIn: number;
 };
 
-type JWTBaseClaims<T> = {
-  exp: number;
+export type JWTBaseClaims<T> = {
+  exp: Date;
   iat: number;
   aud: string;
 } & T;

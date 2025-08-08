@@ -151,8 +151,9 @@ async function validateToken(token: string) {
       algorithms: ['RS256'],
     });
 
-    return payload.payload as any as IdToken;
+    return payload.payload as IdToken;
   } catch (error) {
+    console.error(error);
     throw new Error('Invalid token signature');
   }
 }

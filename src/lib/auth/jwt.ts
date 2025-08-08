@@ -1,10 +1,12 @@
 import { env } from '@/env';
+import { JWTBaseClaims } from '@/types';
 import * as jose from 'jose';
 
-export const createToken = async (claims: jose.JWTPayload) => {
+export const createToken = async <T>(claims: Partial<JWTBaseClaims<T>>) => {
   const secret = Buffer.from(env.SECRET, 'hex');
+  const exp = claims.exp ? claims.exp.getTime() / 1000 : undefined;
 
-  return await new jose.SignJWT(claims)
+  return await new jose.SignJWT({ ...claims, exp })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setAudience(env.APP_NAME)
@@ -21,10 +23,13 @@ export const validateToken = async <T>(token: string) => {
   return decoded.payload;
 };
 
-export const createEncryptedToken = async (claims: jose.JWTPayload) => {
+export const createEncryptedToken = async <T>(
+  claims: Partial<JWTBaseClaims<T>>
+) => {
   const secret = Buffer.from(env.SECRET, 'hex');
+  const exp = claims.exp ? claims.exp.getTime() / 1000 : undefined;
 
-  return await new jose.EncryptJWT(claims)
+  return await new jose.EncryptJWT({ ...claims, exp })
     .setProtectedHeader({ alg: 'dir', enc: 'A128CBC-HS256' })
     .setIssuedAt()
     .setAudience(env.APP_NAME)
