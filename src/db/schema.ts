@@ -1,4 +1,3 @@
-import { relations } from 'drizzle-orm';
 import {
   pgTable,
   unique,
@@ -6,7 +5,9 @@ import {
   serial,
   text,
   json,
+  timestamp,
 } from 'drizzle-orm/pg-core';
+import { relations } from 'drizzle-orm';
 
 export const users = pgTable(
   'users',
@@ -32,7 +33,7 @@ export const media = pgTable(
   'media',
   {
     id: serial().primaryKey(),
-    mediaItemId: text().notNull().unique(),
+    mediaItemId: text().notNull(),
     userId: integer().notNull(),
     description: text().notNull(),
     productUrl: text().notNull(),
@@ -45,13 +46,38 @@ export const media = pgTable(
   (table) => [unique('users_mediaItemId_unique').on(table.mediaItemId)]
 );
 
+export const sessions = pgTable(
+  'sessions',
+  {
+    id: text().notNull().primaryKey(),
+    userId: integer().notNull(),
+    refreshToken: text().notNull(),
+    refreshTokenExpiresAt: timestamp({
+      withTimezone: true,
+      mode: 'date',
+    }).notNull(),
+    version: integer().notNull(),
+  },
+  (table) => [unique('sessions_refreshToken_unique').on(table.refreshToken)]
+);
+
+export type Session = typeof sessions.$inferSelect;
+
 export const usersRelations = relations(users, ({ many }) => ({
   media: many(media),
+  sessions: many(sessions),
 }));
 
 export const mediaRelations = relations(media, ({ one }) => ({
   userId: one(users, {
     fields: [media.userId],
+    references: [users.id],
+  }),
+}));
+
+export const sessionsRelations = relations(sessions, ({ one }) => ({
+  userId: one(users, {
+    fields: [sessions.userId],
     references: [users.id],
   }),
 }));
