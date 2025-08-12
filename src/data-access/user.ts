@@ -15,16 +15,18 @@ export const createUser = async (user: typeof users.$inferInsert) => {
   return insertedData[0].userId;
 };
 
-export const getUser = async (identifier?: number | string) => {
+export const getUser = async (
+  identifier: Partial<{ email: string; id: string }>
+) => {
   let user;
 
-  if (typeof identifier === 'number') {
+  if (identifier.id) {
     user = await execQuery((db) =>
-      db.query.users.findFirst({ where: eq(users.id, identifier) })
+      db.query.users.findFirst({ where: eq(users.id, identifier.id!) })
     );
-  } else if (typeof identifier === 'string') {
+  } else if (identifier.email) {
     user = await execQuery((db) =>
-      db.query.users.findFirst({ where: eq(users.email, identifier) })
+      db.query.users.findFirst({ where: eq(users.email, identifier.email!) })
     );
   }
 
@@ -35,8 +37,8 @@ export const getUser = async (identifier?: number | string) => {
   return user;
 };
 
-export const getTokens = async (userId: number) => {
-  const user = await getUser(userId);
+export const getTokens = async (userId: string) => {
+  const user = await getUser({ id: userId });
 
   const { accessToken, refreshToken, expiresIn } = user;
 
@@ -47,5 +49,5 @@ export const getTokens = async (userId: number) => {
   } as Tokens;
 };
 
-export const updateTokens = async (userId: number, tokens: Tokens) =>
+export const updateTokens = async (userId: string, tokens: Tokens) =>
   execQuery((db) => db.update(users).set(tokens).where(eq(users.id, userId)));
