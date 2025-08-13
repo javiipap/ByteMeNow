@@ -6,13 +6,15 @@ import {
   text,
   json,
   timestamp,
+  boolean,
+  uuid,
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
 export const users = pgTable(
   'users',
   {
-    id: serial().primaryKey(),
+    id: uuid().primaryKey().defaultRandom(),
     name: text().notNull(),
     email: text().notNull(),
     googleId: text().notNull(),
@@ -26,22 +28,18 @@ export const users = pgTable(
   ]
 );
 
-export type User = typeof users.$inferSelect;
-export type InsertUser = typeof users.$inferSelect;
-
 export const media = pgTable(
   'media',
   {
     id: serial().primaryKey(),
+    userId: uuid().notNull(),
     mediaItemId: text().notNull(),
-    userId: integer().notNull(),
-    description: text().notNull(),
-    productUrl: text().notNull(),
+    createTime: timestamp({ withTimezone: true, mode: 'date' }),
+    type: text().notNull(),
     baseUrl: text().notNull(),
     mimeType: text().notNull(),
-    mediaMetadata: json(),
-    contributorInfo: json(),
     filename: text().notNull(),
+    metadata: json(),
   },
   (table) => [unique('users_mediaItemId_unique').on(table.mediaItemId)]
 );
@@ -50,7 +48,7 @@ export const sessions = pgTable(
   'sessions',
   {
     id: text().notNull().primaryKey(),
-    userId: integer().notNull(),
+    userId: uuid().notNull(),
     refreshToken: text().notNull(),
     refreshTokenExpiresAt: timestamp({
       withTimezone: true,
@@ -61,7 +59,26 @@ export const sessions = pgTable(
   (table) => [unique('sessions_refreshToken_unique').on(table.refreshToken)]
 );
 
+export const pickerSessions = pgTable('picker_sessions', {
+  id: text().notNull().primaryKey(),
+  uri: text().notNull(),
+  pollInterval: integer().notNull(),
+  timeoutIn: integer().notNull(),
+  maxItemCount: integer().notNull(),
+  expireTime: timestamp({
+    withTimezone: true,
+    mode: 'date',
+  }),
+  ended: boolean().default(false),
+});
+
+export type PickerSession = typeof pickerSessions.$inferSelect;
+export type PickerSessionInsert = typeof pickerSessions.$inferInsert;
+export type User = typeof users.$inferSelect;
+export type InsertUser = typeof users.$inferInsert;
 export type Session = typeof sessions.$inferSelect;
+export type MediaItemInsert = typeof media.$inferInsert;
+export type MediaItem = typeof media.$inferSelect;
 
 export const usersRelations = relations(users, ({ many }) => ({
   media: many(media),

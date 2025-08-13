@@ -1,9 +1,9 @@
 import type { NextRequest } from 'next/server';
-import { callback } from '@/lib/auth/oauth';
 import { createSession } from '@/lib/auth/sessions';
 import { getCookie, setCookie } from '@/lib/cookies';
 import { env } from '@/env';
 import { redirect } from 'next/navigation';
+import { saveAccessTokensUseCase } from '@/use-cases/authentication';
 
 export async function GET(req: NextRequest) {
   const searchParams = req.nextUrl.searchParams;
@@ -19,7 +19,10 @@ export async function GET(req: NextRequest) {
   let user;
 
   try {
-    user = await callback(Object.fromEntries(searchParams), state);
+    user = await saveAccessTokensUseCase(
+      Object.fromEntries(searchParams),
+      state
+    );
   } catch (error) {
     console.error(error);
     return Response.json({ status: 500, reason: (error as Error).message });
@@ -32,12 +35,14 @@ export async function GET(req: NextRequest) {
     // httpOnly: true,
     secure: env.NODE_ENV === 'production',
     sameSite: 'lax',
+    maxAge: 31536000,
   });
 
   await setCookie('refresh_token', refreshToken, {
     // httpOnly: true,
     secure: env.NODE_ENV === 'production',
     sameSite: 'lax',
+    maxAge: 31536000,
   });
 
   redirect('/');

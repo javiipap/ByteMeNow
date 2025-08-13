@@ -20,7 +20,7 @@ import {
 } from '@/types';
 import { randomUUID } from 'crypto';
 
-const TOKEN_EXP = 15 * 60 * 1000;
+const TOKEN_EXP = 15 * 60 * 1000 * 100;
 const REFRESH_TOKEN_EXP = 5 * 24 * 60 * 60 * 1000;
 // const RENEWAL_THRESHOLD = 12 * 60 * 60 * 1000;
 
@@ -55,7 +55,7 @@ export const createSession = async (user: SessionPayload) => {
 
   const session: Session = {
     id: refreshToken.content.jti,
-    userId: parseInt(user.sub),
+    userId: user.sub,
     refreshToken: refreshToken.jwt,
     refreshTokenExpiresAt: refreshToken.content.exp,
     version: 1,
@@ -87,7 +87,7 @@ export const refreshAccessToken = async (refreshToken: string) => {
     throw new Error('This refresh token has been invalidated');
   }
 
-  const accessToken = await generateAccessToken({
+  const sessionToken = await generateAccessToken({
     sub: user.id.toString(),
     email: user.email,
     name: user.name,
@@ -106,7 +106,7 @@ export const refreshAccessToken = async (refreshToken: string) => {
     version: session.version,
   });
 
-  return { accessToken, refreshToken: nextRefreshToken };
+  return { sessionToken, refreshToken: nextRefreshToken };
 };
 
 export const invalidateSession = async (sessionId: string) => {
