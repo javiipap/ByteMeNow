@@ -1,12 +1,13 @@
-import { execQuery } from '@/db';
+import { db } from '@/db';
 import { Tokens } from '@/types';
 import { users } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 
 export const createUser = async (user: typeof users.$inferInsert) => {
-  const insertedData = await execQuery((db) =>
-    db.insert(users).values(user).returning({ userId: users.id })
-  );
+  const insertedData = await db
+    .insert(users)
+    .values(user)
+    .returning({ userId: users.id });
 
   if (insertedData.length < 1) {
     throw new Error(`Error inserting user with email ${user.email}`);
@@ -21,13 +22,13 @@ export const getUser = async (
   let user;
 
   if (identifier.id) {
-    user = await execQuery((db) =>
-      db.query.users.findFirst({ where: eq(users.id, identifier.id!) })
-    );
+    user = await db.query.users.findFirst({
+      where: eq(users.id, identifier.id!),
+    });
   } else if (identifier.email) {
-    user = await execQuery((db) =>
-      db.query.users.findFirst({ where: eq(users.email, identifier.email!) })
-    );
+    user = await db.query.users.findFirst({
+      where: eq(users.email, identifier.email!),
+    });
   }
 
   if (!user) {
@@ -50,4 +51,4 @@ export const getTokens = async (userId: string) => {
 };
 
 export const updateTokens = async (userId: string, tokens: Tokens) =>
-  execQuery((db) => db.update(users).set(tokens).where(eq(users.id, userId)));
+  db.update(users).set(tokens).where(eq(users.id, userId));
