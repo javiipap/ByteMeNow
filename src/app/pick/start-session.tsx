@@ -1,23 +1,23 @@
 'use client';
 
-import { Context } from '@/app/albums/context';
-import { createPickerSessionAction } from '@/app/albums/actions';
+import { createPickerSessionAction } from '@/app/pick/actions';
 import { Button } from '@/components/ui/button';
-import { useContext, useRef } from 'react';
+import { useRef } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function StartSession() {
   const linkRef = useRef<HTMLAnchorElement>(null);
-
-  const { setPickerSessionId } = useContext(Context) as Context;
+  const router = useRouter();
 
   const onClick = async () => {
     if (!linkRef.current) return;
 
     const { id, uri } = await createPickerSessionAction();
-    setPickerSessionId(id);
 
     linkRef.current.href = uri;
     linkRef.current.click();
+
+    router.push(`/pick/${id}`);
   };
 
   return (

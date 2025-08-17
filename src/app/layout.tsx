@@ -5,6 +5,7 @@ import Header from '@/app/_components/header';
 import { GlobalContextProvider } from '@/utils/context';
 import { validateSessionToken } from '@/lib/auth/sessions';
 import { getCookie } from '@/lib/cookies';
+import { Toaster } from '@/components/ui/sonner';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -42,6 +43,7 @@ export default async function RootLayout({
           <Header />
           {children}
         </GlobalContextProvider>
+        <Toaster position="top-center" />
       </body>
     </html>
   );

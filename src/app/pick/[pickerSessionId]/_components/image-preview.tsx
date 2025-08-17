@@ -3,7 +3,7 @@
 import { useState, useEffect, useContext } from 'react';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getImageAction } from '@/app/albums/actions';
+import { getImageAction } from '@/app/pick/[pickerSessionId]/actions';
 import { GlobalContext } from '@/utils/context';
 
 export type Props = {
@@ -28,7 +28,7 @@ export default function ImagePreview({ src, alt, width, height }: Props) {
         setIsLoading(true);
         setError(null);
 
-        const blob = await getImageAction(session.sub, {
+        const blob = await getImageAction({
           baseUrl: src,
           width: 500,
           height: 500,

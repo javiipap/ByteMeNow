@@ -13,6 +13,8 @@ export const env = createEnv({
     DB_HOST: z.string(),
     DB_NAME: z.string(),
     APP_NAME: z.string(),
+    BASE_DIR: z.string(),
+    REDIS_URL: z.string(),
   },
   client: {},
   experimental__runtimeEnv: {},

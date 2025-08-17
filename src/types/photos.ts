@@ -14,10 +14,16 @@ export type PhotoMedia = MediaMetadataBase<{
   };
 }>;
 
-type VideoMedia = MediaMetadataBase<{
+export type ProcessingStatus =
+  | 'UNSPECIFIED'
+  | 'PROCESSING'
+  | 'READY'
+  | 'FAILED';
+
+export type VideoMedia = MediaMetadataBase<{
   video: {
     fps: number;
-    processingStatus: 'UNSPECIFIED' | 'PROCESSING' | 'READY' | 'FAILED';
+    processingStatus: ProcessingStatus;
   };
 }>;
 
@@ -59,3 +65,5 @@ export type RawPickerSession = {
   pickingConfig: PickerConfig;
   mediaItemsSet: boolean;
 };
+
+export type PickerSessionStatus = 'OPEN' | 'ENDED' | 'DOWNLOADED';

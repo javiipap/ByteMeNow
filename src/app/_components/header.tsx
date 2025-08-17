@@ -51,7 +51,7 @@ export default function Header() {
               <span>Inicio</span>
             </Link>
             <Link
-              href="/albums"
+              href="/pick"
               className="flex items-center space-x-2 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200"
             >
               <svg
@@ -68,10 +68,10 @@ export default function Header() {
                   d="M11 3.5v5.5a1 1 0 01-1 1H5a1 1 0 01-1-1v-5.5a1 1 0 011-1h5a1 1 0 011 1zm8 0v5.5a1 1 0 01-1 1h-5a1 1 0 01-1-1v-5.5a1 1 0 011-1h5a1 1 0 011 1zM11 13.5v5.5a1 1 0 01-1 1H5a1 1 0 01-1-1v-5.5a1 1 0 011-1h5a1 1 0 011 1zm8 0v5.5a1 1 0 01-1 1h-5a1 1 0 01-1-1v-5.5a1 1 0 011-1h5a1 1 0 011 1z"
                 />
               </svg>
-              <span>Albums</span>
+              <span>Seleccionar</span>
             </Link>
             <Link
-              href="#"
+              href="/downloads"
               className="flex items-center space-x-2 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200"
             >
               <svg
@@ -88,7 +88,27 @@ export default function Header() {
                   d="M5 12h14M12 5l7 7-7 7"
                 />
               </svg>
-              <span>Media</span>
+              <span>Descargas</span>
+            </Link>
+            <Link
+              href="/gallery"
+              className="flex items-center space-x-2 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M5 12h14M12 5l7 7-7 7"
+                />
+              </svg>
+              <span>Galería</span>
             </Link>
           </nav>
         </div>
